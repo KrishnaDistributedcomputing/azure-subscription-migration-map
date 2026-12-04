@@ -203,6 +203,134 @@ when Azure reports that a resource move completed successfully.
 | Locks and lifecycle | Source locks can block moves and missing destination locks can allow accidental deletion. | Remove only approved temporary blockers, document the change, and restore destination protection immediately after. |
 | Support and operations | Tickets, runbooks, dashboards, CMDB records, ownership tags, and on-call links can point to retired objects. | Update operational records and verify that support teams can locate and recover destination resources. |
 
+### Azure SQL migration mappings
+
+Use this section for Azure SQL Database, Azure SQL Managed Instance, or a supported
+SQL Server source. Record the exact source and destination names in the migration
+workbook before execution. The selected SQL deployment model determines whether a
+database can be moved, restored, replicated, or redeployed through an export and
+import workflow.
+
+> [!IMPORTANT]
+> Server names, instance names, private-link records, contained users, logins,
+> endpoints, firewall rules, and linked-service identities are not interchangeable.
+> Validate the target connectivity and authentication path before starting final data
+> synchronization.
+
+#### Network mapping
+
+| Source component | Destination mapping | Migration action | Acceptance check |
+|---|---|---|---|
+| Azure SQL public server endpoint | Destination logical server endpoint | Decide whether public access remains enabled or is replaced by private access. Export only approved firewall and service endpoint rules. | Clients connect through the intended path and unapproved public routes are blocked. |
+| Azure SQL private endpoint | Destination private endpoint on the target VNet or subnet | Create the endpoint against the destination SQL resource. Re-register all required private DNS records. | `database.windows.net` or the applicable private-link zone resolves to the destination private IP from every consumer subnet. |
+| Source virtual network and subnet | Destination VNet, subnet, and network security controls | Map the source address range, peering, route table, NSG, firewall, and egress path to destination equivalents. | Application, administration, backup, and monitoring traffic follows the approved route. |
+| Private DNS zone | `privatelink.database.windows.net` or the service-specific private-link zone | Link the zone to each destination VNet and remove stale source records only after cutover. | Forward and reverse connectivity tests pass from application and operations networks. |
+| VPN Gateway or ExpressRoute path | Destination gateway, circuit connection, route filter, and peering route | Confirm Azure SQL prefixes, custom routing, forced tunneling, and hybrid DNS reach destination private endpoints. | Hybrid application and DBA tests complete without asymmetric or blocked traffic. |
+| SQL firewall rules | Destination server or instance firewall rules | Rebuild rules by named system or range. Do not copy broad `0.0.0.0` or Internet-wide exceptions without approval. | Positive and negative connection tests demonstrate the least-required exposure. |
+| VNet service endpoints | Destination VNet rules where the endpoint model remains supported | Enable the SQL service endpoint on the destination subnet and add the subnet to the destination firewall. | The source VNet is denied and the destination VNet is accepted. |
+| DNS aliases or application CNAMEs | Existing business alias updated to the destination endpoint | Lower TTL before cutover, change the record, then verify client and connection-pool behavior. | Internal and external resolvers return the destination after the approved propagation window. |
+| Load balancer, API, or gateway backend | Destination SQL endpoint | Update backend FQDNs, health checks, ports, certificates, and connection timeouts. | End-to-end transactions pass through the real production route. |
+| Outbound dependencies | Destination NAT, firewall, and proxy rules | Allow approved calls from SQL-adjacent workloads to Key Vault, storage, identity, backup, monitoring, and external providers. | Required outbound calls succeed and unlisted destinations remain blocked. |
+
+#### Identity and access mapping
+
+| Source identity or principal | Destination mapping | Migration action | Acceptance check |
+|---|---|---|---|
+| Microsoft Entra administrator | Destination server or instance Entra administrator | Assign an individual only for break-glass operations and a group for routine administration where supported. | Authorized administrators can sign in and unauthorized accounts are denied. |
+| Azure SQL logins | Re-created SQL logins with new passwords or certificates | Export login names, server roles, defaults, and approved security metadata. Reassign SIDs only when preserving database-user associations is required and safe. | Login, server-role, and database-access tests match the approved matrix. |
+| Contained database users | Database users in the migrated target database | Verify the authentication type, password or key requirements, and whether source security identifiers remain valid in the destination tenant. | Each user resolves and receives only its intended database permissions. |
+| Entra users and groups | Destination tenant users and groups | Re-create `CREATE USER ... FROM EXTERNAL PROVIDER` mappings for valid destination object IDs. Reconcile renamed, deleted, guest, and cross-tenant identities. | Group membership and role inheritance match the approved destination mapping. |
+| Managed identity used by applications | New or transferred user-assigned or system-assigned identity | Prefer user-assigned managed identity when lifecycle independence is needed. Re-create RBAC and database users for the destination principal. | Token issuance, SQL login, database authorization, and secret access pass. |
+| SQL Agent, linked server, or job principal | Destination job owner and connection identity | Rebuild credentials, proxies, job owners, linked servers, and schedules. Replace any source credential references. | Jobs run on schedule and cannot perform privileges beyond the approved scope. |
+| Service principal for DevOps or migration tooling | Destination service connection principal | Limit the principal to migration-specific and deployment-specific resources, then remove elevated access after cutover. | Pipeline authentication passes and post-migration least-privilege review is complete. |
+| SQL role members | Destination server and database roles | Map `db_owner`, custom database roles, schema ownership, and application roles explicitly. Avoid translating broad source membership by default. | Effective-permission review shows no missing critical access and no unintended privilege expansion. |
+| Row-level security context | Destination user, group, and session-context mapping | Confirm security predicates still identify the same users after tenant, login, and application identity changes. | Positive and negative row-access tests pass for representative roles. |
+| Encrypted principals | Re-created certificates, asymmetric keys, and master-key dependencies | Back up and restore supported keys securely. Re-encrypt destination secrets or encrypted columns where the service requires new key material. | Encrypted data opens, signing works, and old key access is revoked after validation. |
+
+The identity mapping must include these explicit records for every principal:
+
+* Source principal name and object type
+* Source object ID or security identifier where applicable
+* Destination principal name and object ID
+* Tenant and authentication method
+* Required server roles, database roles, schemas, and securables
+* Owning application, automation job, or pipeline
+* Credential rotation and expiration date
+* Approval owner and validation result
+
+#### Database and SQL object mapping
+
+| Source SQL asset | Destination mapping | Migration method | Validation |
+|---|---|---|---|
+| Logical server or Managed Instance | Destination server or instance | Create the destination first. Match the service tier, region, zone redundancy, storage, maintenance window, and compatibility requirements. | Connectivity, configuration, and supportability review pass. |
+| Database | Destination database with the same logical name or an approved replacement | Use backup and restore, active geo-replication, Database Migration Service, transactional replication, or DACPAC/BACPAC where supported. | Schema, object count, row counts, checksums, and application transactions reconcile. |
+| Schemas and tables | One-to-one mapping unless collation or consolidation work is approved | Script dependencies in order and preserve constraints, defaults, identity properties, triggers, indexes, partitions, and compression. | Schema comparison shows only approved differences. |
+| Stored procedures, functions, views, and triggers | Destination objects in the same owning database or schema | Recreate with dependency order, then scan for three-part names, source server references, linked-server calls, and unsupported features. | Compilation and representative execution succeed. |
+| SQL Agent jobs | Elastic Jobs, Managed Instance Agent, or external scheduler | Choose a destination scheduler by SQL service. Rebuild owners, credentials, schedules, retries, alerts, and retention. | Manual and scheduled executions create the expected results. |
+| Linked servers and cross-database queries | Private network route, external data source, Elastic Query, or application refactor | Replace linked-server access with an approved destination pattern. Do not assume Azure SQL Database supports every SQL Server cross-database feature. | Remote queries, transactions, latency, and failure behavior pass. |
+| Collations and compatibility level | Destination database configuration | Inventory database and column collations, then record case-sensitivity and compatibility-level changes as explicit risks. | Queries, uniqueness constraints, sorting, and application comparisons behave as approved. |
+| Full-text, temporal, JSON, CLR, and in-memory features | Equivalent destination feature configuration | Confirm service support and version parity before migration. Replace unsupported features rather than removing them silently. | Feature-specific data and query tests pass. |
+| Partitioning and data retention | Destination partition scheme, file layout, and retention workflow | Map partition functions, boundary updates, archival behavior, and large-object cleanup to the target service. | Boundary rollovers and retention execution pass. |
+| Database mail, Service Broker, and external notifications | Destination-supported queue, mail, or integration service | Replace unsupported messaging and delivery paths with approved Azure services and connection identities. | Notification delivery, retry, and dead-letter behavior are verified. |
+| Sequences, external tables, and synonyms | Destination objects and external endpoints | Recreate current sequence values and retarget external locations, credentials, and owners. | No sequence collision occurs and all external references resolve. |
+
+#### Security, resilience, and operations mapping
+
+| Area | Source-to-destination mapping | Required action |
+|---|---|---|
+| Transparent Data Encryption | Source encrypted database to destination encryption configuration | Map service-managed keys or customer-managed keys. Confirm key hierarchy and key-version availability before restore or replication. |
+| Customer-managed keys | Source Key Vault or managed HSM key to destination key, identity, and RBAC | Create the destination key path, authorize the server or instance identity, and prove rotation without losing database access. |
+| Defender for SQL | Source assessment state to destination Defender plan, vulnerability baseline, and exclusions | Enable the target plan, preserve approved baselines, rerun assessment, and investigate new findings. |
+| Auditing | Source audit configuration to destination Log Analytics, Event Hubs, or storage target | Retarget audit sinks, preserve required retention, and prove database and server audit events are searchable. |
+| Diagnostic logs | Source diagnostic categories to destination Log Analytics or archive | Map categories, DCRs, workspace, retention, workbooks, queries, alerts, and action groups. |
+| Alerts and metrics | Source resource alert rules to destination resource IDs | Update CPU, storage, deadlock, connection, failover, query, backup, and replica alerts with target thresholds. |
+| Backup and retention | Source short-term retention, long-term retention, and geo-redundancy to destination policy | Re-enable equivalent protection and complete a documented restore test after migration. |
+| High availability | Source replicas, failover group, zone redundancy, and availability configuration to the destination topology | Recreate target high availability and test planned and unplanned failover according to workload RTO. |
+| Business continuity | Source recovery runbook to destination restore and failover procedure | Update region, subscription, resource IDs, contacts, DNS steps, identity steps, and communication commands. |
+| Performance baseline | Source workload profile to target service tier and hardware | Capture CPU, data IO, log IO, waits, query plans, latency, connection counts, and storage growth. Compare against the approved target baseline. |
+| Maintenance | Source patching and maintenance window to destination schedule | Confirm target maintenance behavior, application retries, and communications. |
+| Cost controls | Source SKU, reservations, budgets, and chargeback tags to destination financial controls | Validate compute, storage, IO, backup, data transfer, and licensing costs with finance before cutover. |
+
+#### SQL migration execution sequence
+
+1. Inventory SQL versions, editions, compatibility levels, collations, databases,
+   sizes, growth rates, features, jobs, linked services, identities, and consumers.
+2. Select the target service and migration method, then record the reason and fallback
+   method for every database.
+3. Build the destination network, private DNS, firewall, private endpoints, identity,
+   Key Vault, monitoring, alerting, backup, and operational access.
+4. Assess compatibility and remediate unsupported features before migrating production
+   data.
+5. Restore or seed the destination database and run schema comparison, object-count
+   comparison, data-row reconciliation, checksum validation, and query-plan review.
+6. Re-create or migrate logins, contained users, roles, jobs, certificates, keys,
+   credentials, mail, external data sources, audit settings, and monitoring.
+7. Configure continuous data synchronization or an approved delta-capture method.
+8. Execute a full rehearsal with application connection changes, authentication,
+   write validation, failover, monitoring, backup, and rollback.
+9. During cutover, stop writes, record the final synchronization position, complete
+   the final delta, update DNS or connection strings, and reopen writes only after
+   validation succeeds.
+10. Keep the source read-only during the rollback window. Disable access to the source
+    application identities and prevent an accidental split-brain write path.
+
+#### SQL cutover evidence
+
+The migration is not complete until the following evidence is attached to the change
+record:
+
+* Source and destination resource IDs and migration method
+* Network diagram and private DNS resolution results
+* Effective RBAC and SQL permission reports
+* Source and destination schema comparison
+* Row-count and checksum reconciliation for critical tables
+* Application, ETL, reporting, integration, and DBA smoke-test results
+* Performance baseline comparison and accepted thresholds
+* Audit, monitoring, alert, backup, restore, and failover results
+* Final synchronization position or log sequence number
+* Rollback trigger, rollback owner, and rollback completion time
+* Business owner, database owner, security, network, and operations approvals
+
 ## Product direction
 
 ### Public practical business training
