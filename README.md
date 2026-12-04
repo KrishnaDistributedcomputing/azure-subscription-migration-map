@@ -16,6 +16,193 @@ See the [Azure subscription migration map guide](AZURE-MIGRATION-MAP.md) for the
 migration sequence, component coverage, status model, implementation changes,
 validation commands, and production checklist.
 
+### Detailed migration plan
+
+Use this sequence for a controlled migration between Azure subscriptions. Execute
+one wave at a time, and do not move the next wave until its validation and rollback
+gates are complete.
+
+> [!IMPORTANT]
+> Subscription ownership transfer and Azure resource move are different operations.
+> Confirm which operation applies, whether the tenant stays the same, and whether
+each resource type supports the selected method before changing production.
+
+#### Phase 0: Establish scope and governance
+
+1. Name the accountable migration owner, platform lead, workload owners, security
+   approver, network approver, data owner, change manager, and rollback commander.
+2. Record the source and destination subscription IDs, tenants, management groups,
+   Azure regions, billing scopes, support plans, and target dates.
+3. Define the migration objective, availability requirement, recovery time objective,
+   recovery point objective, permitted outage, data residency boundary, and rollback
+   window for every workload.
+4. Export the current resource inventory with resource IDs, resource groups,
+   locations, SKUs, dependencies, tags, locks, identities, private endpoints, and
+   diagnostic settings.
+5. Freeze nonessential resource creation and infrastructure changes in the source
+   subscription during the migration window.
+6. Confirm destination policy, quota, provider registration, IP address capacity,
+   naming, tagging, RBAC, Defender, diagnostic, and budget baselines.
+7. Create a risk register with owner, trigger, impact, mitigation, rollback step,
+   due date, and approval state for each unresolved dependency.
+
+**Exit gate:** the inventory is approved, unsupported services have a replacement
+strategy, and every production workload has an owner and rollback plan.
+
+#### Phase 1: Validate move compatibility and dependencies
+
+1. Classify every resource as one of the following:
+   `direct move`, `service migration`, `redeploy from code`, `copy and cut over`, or
+   `retire`.
+2. Run dependency discovery for identity, DNS, private endpoints, managed
+   identities, service connections, certificates, keys, secrets, firewall rules,
+   event subscriptions, automation, monitoring, and backup relationships.
+3. Use Azure Resource Mover, Azure Resource Graph, service-specific migration tools,
+   and resource export only where the current service documentation supports them.
+4. Perform a pre-move validation for every source resource group or workload wave.
+5. Build a dependency matrix that identifies prerequisites and consumers for every
+   resource ID expected to change.
+6. Resolve resource-name collisions, SKU or regional capacity gaps, quota limits,
+   unsupported source and destination combinations, and policy denials.
+7. Test backup restoration, infrastructure redeployment, data export, and secret
+   recovery in a nonproduction destination.
+
+**Exit gate:** no critical dependency is unknown, each unsupported resource has an
+approved migration method, and the nonproduction proof completes successfully.
+
+#### Phase 2: Prepare the destination landing zone
+
+1. Assign destination management group, policies, RBAC roles, managed identities,
+   resource groups, resource locks, tags, and cost ownership.
+2. Register required Azure resource providers and request quotas before the change
+   window.
+3. Deploy the network foundation in dependency order: address spaces, virtual
+   networks, subnets, DNS, route tables, network security groups, firewalls, NAT
+   gateways, VPN gateways, ExpressRoute connections, peering, and private DNS links.
+4. Establish destination logging and operations: Log Analytics, diagnostic settings,
+   Azure Monitor alerts, action groups, workbooks, Defender plans, budgets, and
+   automation accounts.
+5. Re-create service principals, federated credentials, workload identities, Key
+   Vault references, certificate chains, service connections, and pipeline access.
+6. Prepare stateful-service targets for storage, Azure SQL, Cosmos DB, caches,
+   Key Vault, registries, messaging, and backup vaults.
+7. Confirm that private endpoint names, DNS zones, firewall rules, and network
+   routes resolve from application and operator environments.
+
+**Exit gate:** destination access, connectivity, security, monitoring, backup,
+quotas, and cost controls are operational before workload migration begins.
+
+#### Phase 3: Move infrastructure and state in waves
+
+1. Select a low-risk pilot workload and migrate its dependent network, compute,
+   storage, and configuration in one controlled wave.
+2. Validate the pilot for identity, inbound and outbound connectivity, DNS, private
+   endpoints, certificates, data integrity, monitoring, backup, cost tags, and
+   operational access.
+3. Group remaining workloads into waves by dependency and failure domain rather than
+   by alphabetical resource type.
+4. For stateless compute, redeploy or move images, virtual machines, scale sets,
+   containers, AKS supporting resources, App Service, Functions, Logic Apps, and API
+   Management in the validated dependency order.
+5. For stateful services, seed or replicate data, pause writes if consistency requires
+   it, reconcile the final delta, and prove record counts or checksums before cutover.
+6. Update application configuration to use destination resource IDs, endpoints,
+   managed identities, secrets, DNS names, connection strings, and monitoring targets.
+7. Keep the source available in a read-only or tightly controlled state during the
+   rollback window unless the selected service requires a destructive cutover.
+
+**Exit gate:** each wave passes functional, security, performance, data integrity,
+and monitoring acceptance with no open severity-one defect.
+
+#### Phase 4: Cut over and validate
+
+1. Confirm the cutover checklist, communications, maintenance window, participant
+   list, rollback trigger, and executive approval.
+2. Freeze source writes for the scoped wave and reconcile the final data delta.
+3. Switch DNS, application routing, private connectivity, traffic managers, API
+   endpoints, event subscriptions, queues, and external integrations to destination.
+4. Run smoke tests, end-to-end transactions, authentication tests, authorization
+   tests, secret rotation tests, failover tests, backup tests, and alert tests.
+5. Update Azure DevOps or GitHub service connections, deployment targets, pipeline
+   variables, deployment agents, dashboards, incident links, and support references.
+6. Observe application, infrastructure, database, network, security, and cost
+   telemetry through an agreed stabilization period.
+7. Roll back or forward according to the predefined trigger and approval path if
+   acceptance criteria fail.
+
+**Exit gate:** business owners accept the destination, telemetry is healthy, and
+operational teams can deploy, monitor, secure, back up, and recover the service.
+
+#### Phase 5: Stabilize, decommission, and close
+
+1. Continue parallel monitoring and heightened incident coverage for the agreed
+   stabilization period.
+2. Verify all scheduled jobs, automation schedules, data-retention policies, backup
+   jobs, certificate renewals, secret rotations, and cost alerts execute correctly.
+3. Remove temporary migration access, replication links, bridge components, temporary
+   firewall exceptions, duplicate resources, and unused source credentials.
+4. Confirm the finance and billing owners have accepted the new subscription cost
+   allocation, reservations, savings plans, budgets, and chargeback tags.
+5. Retain source evidence, exported configurations, logs, recovery points, and the
+   migration decision record according to policy.
+6. Decommission the source only after the rollback window and legal or regulatory
+   retention requirements expire.
+7. Update architecture diagrams, runbooks, disaster recovery plans, CMDB records,
+   support documentation, ownership registers, and on-call routes.
+
+**Exit gate:** the source can be locked or retired, destination operations are in
+steady state, and the migration owner signs the closure report.
+
+#### Rollback and stop conditions
+
+Stop a wave and invoke the rollback plan when any of the following occurs:
+
+* Identity or privileged-access control is missing or unexpectedly broadened
+* Data integrity, recovery, or replication checks fail
+* DNS, private endpoint, firewall, or route propagation prevents critical access
+* User traffic exceeds the approved outage or error threshold
+* Security monitoring, audit logging, or backup protection is absent
+* The estimated recovery time exceeds the remaining change window
+* A dependency was discovered that was not represented in the approved wave
+
+Rollback must restore traffic, writes, identity, DNS, monitoring, and backup in a
+documented order. Reconcile changes created in both subscriptions before reopening
+write traffic. Preserve diagnostic evidence for the post-incident review.
+
+### Breaking changes and mandatory updates
+
+Treat every item below as a potential breaking change. Validate it explicitly even
+when Azure reports that a resource move completed successfully.
+
+| Area | Breaking change | Required action |
+|---|---|---|
+| Resource IDs | Subscription IDs are embedded in full resource IDs. | Discover and replace source IDs in applications, ARM, Bicep, Terraform, policies, alerts, runbooks, dashboards, and pipelines. |
+| Managed identities | System-assigned identities and role assignments can be recreated, changed, or unavailable during a move. | Record principal IDs and required roles, then rebind and reauthorize destination identities. |
+| RBAC | Subscription and resource-level assignments are not an interchangeable permission set. | Re-create the approved least-privilege matrix and test positive and negative authorization paths. |
+| Azure Policy | Destination policies and exemptions can deny or modify moved resources. | Compare policy compliance before migration and secure approved exemptions or remediation. |
+| Networking | Subnets, peerings, routes, firewall rules, and public IP associations can no longer match the source topology. | Build destination connectivity first and validate every traffic path. |
+| Private endpoints | Private-link target resource IDs, endpoint records, and zone links can become invalid. | Re-create endpoints or links and verify DNS from every network segment. |
+| DNS and traffic routing | Name records can still direct users or workloads to source endpoints. | Lower TTL where approved, update records in a controlled order, and verify propagation. |
+| Certificates and TLS | Certificates can be bound to source domains, IP addresses, gateways, or key vaults. | Reissue or rebind certificates and test the complete trust chain. |
+| Secrets and keys | Applications can retain source Key Vault URIs or lose access to replacement vaults. | Version replacement secrets, grant destination identity access, rotate where required, and revoke temporary grants. |
+| Storage | Storage endpoints, shared access signatures, lifecycle rules, firewall rules, soft delete, and immutability can differ. | Update endpoints and access models, migrate data, then verify integrity and protection settings. |
+| Azure SQL and databases | Server names, firewall rules, identities, replication, failover groups, and connection strings can change. | Reconfigure consumers, validate schema and row counts, and confirm backup and recovery behavior. |
+| Cosmos DB | Accounts, endpoints, keys, identities, firewall rules, and consistency configuration can require re-creation. | Replicate and reconcile data, update clients, rotate credentials, and validate throughput and consistency. |
+| Virtual machines | VM extensions, disks, NICs, availability configuration, diagnostics, backup, and guest agents can break. | Validate host and guest health, networking, extensions, patching, backup, and boot diagnostics. |
+| VM Scale Sets | Instance model, identity, image, extension, autoscale, and orchestration behavior can change. | Test scale-out, scale-in, replacement, and rolling upgrade behavior. |
+| AKS | AKS clusters, load balancers, identities, node pools, registry access, private APIs, and CNI resources are tightly coupled. | Prefer a controlled cluster redeployment and workload migration; revalidate ingress, egress, storage, and cluster operators. |
+| App Service and Functions | Plans, slots, custom domains, bindings, certificates, identities, and application settings can reference source resources. | Migrate all configuration dependencies and test slot swaps, triggers, scaling, and authentication. |
+| API Management | Gateway hostname, custom domains, policies, named values, backends, certificates, and developer portal assets can require restoration. | Backup and restore the supported configuration, update backends, and test every policy and route. |
+| Messaging | Service Bus, Event Hubs, Event Grid, topics, subscriptions, and consumer checkpoints can lose continuity. | Use forwarding, bridging, or replay, then validate delivery, ordering, deduplication, and checkpoint recovery. |
+| Logic Apps and automation | API connections, runbook identities, schedules, modules, and webhook URLs can become invalid. | Re-authorize connections, restore variables and credentials, and run each scheduled path manually. |
+| Monitoring | Resource-specific alerts, diagnostic destinations, dashboards, workbooks, and saved queries can still reference source IDs. | Re-create or retarget monitoring and prove that an induced test alert reaches responders. |
+| Backup and recovery | Protected-item associations and Recovery Services vault configuration do not automatically guarantee destination recovery. | Re-protect destination workloads and complete at least one documented restore test. |
+| Defender and security | Security plans, recommendations, exemptions, agents, and regulatory state must be re-established. | Enable destination controls, scan workloads, and close unapproved gaps before cutover. |
+| Budgets and billing | Costs, reservations, savings plans, cost exports, budgets, allocation, and showback can remain associated with the source context. | Transfer or re-create financial controls and obtain finance sign-off before source retirement. |
+| DevOps delivery | Service connections, pipelines, agents, environments, approvals, deployment targets, and variables can be bound to source subscription IDs. | Re-authorize delivery identities, update scope, and perform a controlled nonproduction deployment. |
+| Locks and lifecycle | Source locks can block moves and missing destination locks can allow accidental deletion. | Remove only approved temporary blockers, document the change, and restore destination protection immediately after. |
+| Support and operations | Tickets, runbooks, dashboards, CMDB records, ownership tags, and on-call links can point to retired objects. | Update operational records and verify that support teams can locate and recover destination resources. |
+
 ## Product direction
 
 ### Public practical business training
