@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.env*
+.git/
+.vercel/
+.copilot-tracking/
+coverage/
+playwright-report/
+test-results/
+temporary screenshots/
+*.tsbuildinfo
+*.log

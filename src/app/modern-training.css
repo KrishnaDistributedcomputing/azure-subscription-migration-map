@@ -1,0 +1,134 @@
+.training-course-picker { max-width:1184px; margin:32px auto 42px; padding:28px; border:1px solid #d6c7e4; border-radius:22px; background:#fffdf8; scroll-margin-top:24px; }
+.training-course-picker h2 { font-size:24px; margin:14px 0; }
+.training-course-picker>div>p { font-size:13px; }
+.training-course-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-top:24px; }
+.training-course-card { display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:24px; border:1px solid #d6c7e4; background:#f5effb; border-radius:18px; transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .2s; }
+.training-course-card[aria-current="page"] { background:#d7efbe; border-color:#aecb94; }
+.training-course-card:hover { transform:translateY(-3px); }
+.training-course-card:active { transform:translateY(1px); }
+.training-course-card>span { font-weight:750; font-size:20px; color:#322641; }
+.training-course-card p { margin:0; font-size:14px; }
+.training-course-card small { font-size:12px; }
+.training-course-card strong { margin-top:auto; display:flex; align-items:center; gap:8px; font-size:13px; }
+.training-modern-link { display:flex; margin-top:20px; max-width:600px; }
+.modern-hero h1 { font-size:clamp(42px,4.1vw,60px); }
+.modern-journey-art { position:relative; padding:28px; border:1px solid #d6c7e4; border-radius:26px; background:radial-gradient(ellipse at 95% 0%,#e8ddfa 0%,transparent 60%),radial-gradient(ellipse at 0% 100%,#ffe0cc 0%,transparent 55%),#fffdf8; box-shadow:0 3px 8px #7046b80a,0 20px 50px #7046b814; }
+.modern-stage-nodes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:24px 0; }
+.training-page .modern-stage-nodes button { flex-direction:column; align-items:flex-start; justify-content:flex-start; text-align:left; min-height:95px; background:#ffefb9; color:#322641; border-color:#e5d6a0; }
+.modern-stage-nodes button:nth-child(2) { background:#ffe0cc; }
+.modern-stage-nodes button:nth-child(3) { background:#e8ddfa; }
+.modern-stage-nodes button:nth-child(4) { background:#d7efbe; }
+.modern-stage-nodes button:last-child { grid-column:1/-1; background:#f4e0e7; }
+.training-page .modern-stage-nodes button[aria-pressed="true"] { background:#7046b8; color:#fffbee; border-color:#57348f; box-shadow:0 2px 6px #7046b818,0 10px 24px #7046b81c; }
+.modern-stage-nodes button>span { font-size:11px; letter-spacing:.08em; opacity:.8; }
+.modern-stage-explainer { padding:18px; background:#fffdf8; border:1px solid #d6c7e4; border-radius:14px; min-height:100px; }
+.modern-stage-explainer p { font-size:13px; margin:10px 0 0; }
+.training-page .modern-journey-art .modern-art-note { font-size:12px; line-height:1.7; color:#5f506a; }
+.modern-syllabus details { border-bottom:1px solid #e3d6c3; padding:12px 0; }
+.modern-syllabus summary { cursor:pointer; font-size:13px; font-weight:700; padding:10px 6px; line-height:1.6; }
+.modern-syllabus summary>span { margin-right:8px; color:#7046b8; font-size:11px; }
+.modern-syllabus summary:hover { color:#7046b8; }
+.modern-syllabus summary:active { transform:translateY(1px); }
+.modern-syllabus summary small { margin-left:24px; }
+.modern-study-links { display:flex; flex-direction:column; gap:14px; padding:24px 10px 4px; font-size:12px; text-decoration:underline; text-underline-offset:4px; }
+.modern-lifecycle-table { display:grid; gap:12px; margin:20px 0; }
+.modern-lifecycle-table>div { display:grid; grid-template-columns:140px minmax(0,1fr); border:1px solid #d6c7e4; border-radius:14px; overflow:hidden; background:#f5effb; }
+.modern-lifecycle-table h4 { margin:0; padding:18px; background:#e8ddfa; font-size:13px; line-height:1.6; }
+.modern-lifecycle-table p { margin:0; padding:18px; font-size:14px; }
+.modern-workshop-instructions { max-width:800px; padding-left:24px; font-size:14px; }
+.modern-facilitator,.modern-missing { padding:18px 22px; border:1px solid #d6c7e4; border-radius:14px; margin:24px 0; background:#f5effb; }
+.modern-facilitator summary,.modern-missing summary { cursor:pointer; font-size:14px; font-weight:700; }
+.modern-facilitator summary:hover,.modern-missing summary:hover { color:#7046b8; }
+.modern-role-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:20px 0; }
+.modern-role-grid>div { background:#fffdf8; border:1px solid #d6c7e4; border-radius:12px; padding:18px; }
+.modern-role-grid h4 { font-size:14px; margin:0 0 12px; }
+.modern-role-grid p { font-size:12px; margin:0; }
+.modern-workshop-field { margin:26px 0; }
+.modern-workshop-field>p { font-size:12px; margin:8px 0 12px; color:#5f506a; }
+.modern-workshop-field textarea { resize:vertical; }
+.modern-rollout-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 24px; }
+.modern-rollout-fields .modern-workshop-field:nth-child(5n+1),.modern-rollout-fields .modern-workshop-field:nth-last-child(-n+3) { grid-column:1/-1; }
+.modern-rollout-fields .modern-workshop-field:nth-child(5n+1) { border-top:2px solid #d6c7e4; padding-top:24px; }
+.modern-channel-planner { padding:24px; border:1px solid #d6c7e4; border-radius:18px; background:#fffbee; margin-top:28px; }
+.modern-channel-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:24px 0; }
+.training-page .modern-channel-choices label { display:flex; flex-direction:row; align-items:center; gap:12px; padding:16px; margin:0; border:1px solid #d6c7e4; border-radius:12px; background:#fffdf8; cursor:pointer; }
+.training-page .modern-channel-choices label>input { margin:0; flex:0 0 auto; }
+.modern-channel-choices label:hover { background:#e8ddfa; }
+.modern-channel-choices label:active { background:#d7c8ed; }
+.modern-stage-plan,.modern-touch { min-width:0; border:1px solid #d6c7e4; border-radius:16px; padding:24px; margin:28px 0; background:#fffdf8; }
+.modern-stage-plan legend,.modern-touch legend { font-size:18px; font-weight:700; padding:0 10px; }
+.modern-stage-plan label,.modern-touch label { margin:18px 0; }
+.modern-stage-plan .training-input-grid label,.modern-touch .training-input-grid label { margin:0; }
+.modern-stage-plan textarea,.modern-touch textarea { margin-top:8px; }
+.modern-form-hint { color:#5f506a; font-size:12px; }
+.modern-reference-table { width:100%; min-width:700px; table-layout:fixed; border-collapse:collapse; font-size:13px; white-space:normal; }
+.modern-reference-table th,.modern-reference-table td { text-align:left; vertical-align:top; padding:18px; border-bottom:1px solid #d6c7e4; font-size:13px; line-height:1.7; white-space:normal; overflow-wrap:anywhere; color:#5f506a; }
+.modern-reference-table thead th { background:#e8ddfa; color:#322641; font-weight:700; }
+.modern-reference-table thead { background:#e8ddfa; }
+.modern-reference-table small { display:block; font-size:11px; font-weight:400; margin-top:10px; }
+.modern-reference-table caption { padding:14px 18px; text-align:left; font-size:12px; background:#f5effb; }
+.modern-reference-table a { text-decoration:underline; text-underline-offset:3px; font-size:12px; }
+.modern-reference-table p { margin:10px 0 0; }
+.modern-source-gap { color:#9b2949; font-size:12px; line-height:1.7; }
+.modern-case-heading { display:flex; align-items:center; justify-content:space-between; gap:24px; margin:36px 0 24px; }
+.modern-case-heading label { min-width:260px; }
+.modern-case-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.modern-case { align-self:start; padding:20px; border:1px solid #d6c7e4; border-radius:16px; background:#fffdf8; scroll-margin-top:24px; }
+.modern-case summary { cursor:pointer; }
+.modern-case summary:hover { color:#7046b8; }
+.modern-case summary>span { display:block; color:#7046b8; font-size:10px; text-transform:uppercase; letter-spacing:.06em; margin-bottom:10px; }
+.modern-case summary>strong { font-size:18px; }
+.modern-case small { display:block; font-size:11px; color:#5f506a; margin-top:16px; }
+.modern-metric-results { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.modern-metric-results strong { font-size:24px; }
+.modern-final form { max-width:900px; }
+.modern-glossary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:26px; }
+.modern-glossary>div { background:#f5effb; border:1px solid #d6c7e4; border-radius:14px; padding:20px; }
+.modern-glossary dt { font-weight:700; font-size:16px; margin-bottom:12px; }
+.modern-glossary dd { font-size:13px; margin:0; line-height:1.7; }
+.modern-practice-shortcut { display:inline-block; margin:0 0 24px; }
+.modern-field-guide { margin:36px 0; }
+.modern-field-guide p { font-size:15px; line-height:1.8; }
+.modern-worked-example { padding:28px; border:1px solid #d6c7e4; border-left:4px solid #7046b8; border-radius:18px; background:radial-gradient(ellipse at 100% 0%,#e8ddfa 0%,transparent 70%),#fffdf8; }
+.modern-field-guide h3 { font-size:23px; line-height:1.4; margin:16px 0 20px; }
+.modern-field-guide h4 { font-size:17px; line-height:1.6; margin:0 0 10px; color:#322641; }
+.modern-field-guide .modern-guide-boundary { font-size:12px; padding:12px 16px; border-radius:12px; background:#ffefb9; color:#5f506a; }
+.modern-guide-decisions,.modern-runbook ol { padding-left:24px; }
+.modern-guide-decisions li,.modern-runbook li { margin:24px 0; padding-left:6px; }
+.modern-field-guide li::marker { color:#7046b8; font-weight:750; }
+.modern-guide-debrief { padding:20px; border:1px solid #aecb94; border-radius:14px; background:#d7efbe; margin-top:28px; }
+.modern-guide-debrief p { margin-bottom:0; }
+.modern-runbook { margin:36px 0; }
+.modern-failure-pattern { border-top:1px solid #d6c7e4; padding:20px 0 4px; }
+.modern-failure-pattern dt { font-size:16px; font-weight:750; line-height:1.7; color:#322641; }
+.modern-failure-pattern dd { margin:0; }
+.modern-guide-applications { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin:24px 0; }
+.modern-job-aid { white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; line-height:1.8; padding:18px; background:#fffdf8; border:1px solid #d6c7e4; border-radius:12px; }
+@media(max-width:700px) {
+  .modern-worked-example { padding:20px; }
+  .modern-field-guide h3 { font-size:22px; }
+  .modern-guide-applications { grid-template-columns:1fr; }
+}
+#modern-metrics,#modern-final,#modern-evidence,#modern-glossary { scroll-margin-top:24px; }
+.training-page [tabindex="-1"]:focus-visible { outline:3px solid #7046b8; outline-offset:5px; }
+@media(max-width:1100px) {
+  .training-course-picker { margin-left:30px; margin-right:30px; }
+  .modern-case-grid,.modern-metric-results { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:760px) {
+  .training-course-picker { margin-left:18px; margin-right:18px; padding:22px; }
+  .training-course-grid,.modern-rollout-fields,.modern-role-grid,.modern-case-grid,.modern-glossary,.modern-metric-results { grid-template-columns:1fr; }
+  .modern-hero h1 { font-size:44px; }
+  .modern-journey-art { padding:22px; }
+  .modern-syllabus ol { grid-template-columns:1fr; }
+  .modern-lifecycle-table>div { grid-template-columns:1fr; }
+  .modern-lifecycle-table h4 { padding:14px 18px; }
+  .modern-channel-planner,.modern-stage-plan,.modern-touch { padding:18px; }
+  .modern-channel-choices { grid-template-columns:1fr; }
+  .modern-case-heading { display:block; }
+  .modern-case-heading label { min-width:0; margin-top:20px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .training-course-card { transition:none; }
+  .training-course-card:hover,.training-course-card:active { transform:none; }
+}
